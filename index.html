@@ -42,6 +42,8 @@ textarea{width:100%;font:inherit;color:inherit;border:0;line-height:32px;min-hei
 .cal button.talk{position:relative}
 .cal button.talk::after{content:"💬";position:absolute;right:-5px;top:-7px;font-size:11px}
 .cal button.only{border:1.5px dashed var(--ink);color:var(--ink);background:#f3e7df}
+.extras{margin-top:56px;padding-top:12px;border-top:3px double #b9775a}
+.extras summary{font-size:.9em;opacity:.8}
 .recap p{margin:4px 0 0}
 details{border-bottom:1px solid var(--line);padding:10px 0}summary{cursor:pointer}p{white-space:pre-wrap;overflow-wrap:anywhere}
 .breath{text-align:center;margin:14px 0}.ring{display:grid;place-items:center;height:170px}.ring>*{grid-area:1/1}#orb{width:160px;height:160px;border-radius:50%;background:var(--soft);border:1px solid var(--red);box-shadow:0 0 0 6px var(--paper),0 0 0 7px var(--line);transform:scale(.45);transition:transform ease-in-out}#num{font:600 2.6rem Quicksand,sans-serif;position:relative}#phase{min-height:1.7em;margin-bottom:8px}
@@ -129,7 +131,7 @@ if(step==1)h+=`<h1>${s.br}</h1><p>${s.br2}</p>${breathBox()}${recap()}<h2>${s.tr
 if(step==2)h+=`<h1>${s.q}</h1>${recap()}${area("q1",s.q1)}${area("q2",s.q2)}${area("q3",s.q3)}${area("b",s.bal)}`;
 if(step==3)h+=`${picture(d,true)}${tip(d.tr)}${range("z",s.after)}`;
 h+=`<p class="row">${step?btn(s.back,"go(-1)"):""}${btn(step<3?s.next:s.save,step<3?"go(1)":"save()",0,"go")}</p>`}
-$("app").innerHTML=h+refs()+keyBox()+``;check();if(view||step!=1){stopB();B.done=false}paint()}
+$("app").innerHTML=h+`<div class="extras">${refs()}${keyBox()}</div>`;check();if(view||step!=1){stopB();B.done=false}paint()}
 const W=[["Breathe in","Breathe out","Start","Stop","Round","Well done","Sound"],["หายใจเข้า","หายใจออก","เริ่ม","หยุด","รอบ","เก่งมาก","เสียง"],["Adem in","Adem uit","Start","Stop","Ronde","Goed gedaan","Geluid"]];
 const B={on:false,done:false,i:0,reps:5,snd:true};let timer,ac;
 function tone(f,len=.25){if(!B.snd||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=f;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.2,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len)}
