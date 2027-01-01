@@ -81,7 +81,7 @@ const tip=i=>`<div class="note">💡 ${T[i][1][l]}<small>${L[l].tip}: ${T[i][2]}
 function check(){$("help").hidden=!risk(view==2?mine():[d.t,d.q1,d.q2,d.q3,d.b].join(" "))}
 const inClaude=!!window.claude,KK="cbt-api-key";
 function getKey(){try{return localStorage.getItem(KK)||""}catch(e){return""}}
-async function askApi(prompt){const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":getKey(),"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:"claude-haiku-5-5",max_tokens:8000,messages:[{role:"user",content:prompt}]})});
+async function askApi(prompt){const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":getKey(),"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:prompt.startsWith("Translate each string")?"claude-haiku-5-5":"claude-sonnet-5-6",max_tokens:8000,messages:[{role:"user",content:prompt}]})});
 if(!res.ok)throw new Error(res.status);const data=await res.json();const t=data.content.filter(c=>c.type=="text").map(c=>c.text).join("");const a=t.search(/[\[{]/),z=Math.max(t.lastIndexOf("]"),t.lastIndexOf("}"));return JSON.parse(t.slice(a,z+1))}
 function connect(){if(!inClaude)window.claude=getKey()?{use:async()=>({json:askApi})}:undefined}
 function saveKey(remove){const v=remove?"":$("key").value.trim();if(!remove&&!v)return;try{v?localStorage.setItem(KK,v):localStorage.removeItem(KK)}catch(e){}connect();busy="";P="";draw()}
