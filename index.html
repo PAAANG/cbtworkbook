@@ -34,6 +34,8 @@ textarea{width:100%;font:inherit;color:inherit;border:0;line-height:32px;min-hei
 .cal .lo,.key .lo{background:#4f7a52}.cal .mid,.key .mid{background:#b7791f}.cal .hi,.key .hi{background:#9b2c2c}.key i{display:inline-block;width:12px;height:12px;border-radius:50%;margin:0 4px 0 10px}
 #key{font:inherit;width:100%;max-width:320px;padding:6px;margin:6px 0;border:1px solid var(--line)}
 .namebox{display:block;margin-bottom:12px}.namebox input{display:block;width:100%;font:inherit;color:inherit;background:none;border:0;border-bottom:1px solid var(--red);padding:4px 0}button.link{border:0;padding:0;font-size:.85rem;opacity:.7}
+.namecard{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:14px 16px 6px;margin:14px 0 30px}.namecard .namebox input{background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin-top:8px}.namecard button{margin:0 0 8px}
+.thoughts{background:#fff;border:1px solid var(--red);border-radius:10px;padding:6px 14px;margin-bottom:26px}.thoughts textarea{display:block;outline:0}.thoughts:focus-within{box-shadow:0 0 0 2px var(--red)}
 details{border-bottom:1px solid var(--line);padding:10px 0}summary{cursor:pointer}p{white-space:pre-wrap;overflow-wrap:anywhere}
 .breath{text-align:center;margin:14px 0}.ring{display:grid;place-items:center;height:170px}.ring>*{grid-area:1/1}#orb{width:160px;height:160px;border-radius:50%;background:var(--soft);border:1px solid var(--red);box-shadow:0 0 0 6px var(--paper),0 0 0 7px var(--line);transform:scale(.45);transition:transform ease-in-out}#num{font:600 2.6rem Quicksand,sans-serif;position:relative}#phase{min-height:1.7em;margin-bottom:8px}
 #cover{position:fixed;inset:0;z-index:5;width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;border:0;margin:0;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);background:var(--bg)}
@@ -77,14 +79,14 @@ let who="",editName=false;try{who=localStorage.getItem("cbt-name")||""}catch(e){
 const greet=()=>L[l].hi.replace(who?"{n}":/ ?\{n\}/,()=>l==1&&!/^[\u0E00-\u0E7F]/.test(who)?" "+who:who);
 function setName(v){who=v.trim();try{localStorage.setItem("cbt-name",who)}catch(e){}$("hello").textContent=greet()}
 function nameBox(){const w=[["What should I call you?","Change name"],["ให้เรียกคุณว่าอะไรดี","เปลี่ยนชื่อ"],["Hoe mag ik je noemen?","Naam wijzigen"]][l];
-return who&&!editName?`<div class="row"><button class="link" onclick="editName=true;draw()">✎ ${w[1]}</button></div>`:`<label class="namebox">${w[0]}<input id="who" maxlength="30" autocomplete="given-name" value="${esc(who)}" oninput="editName=true;setName(this.value)"></label>`}
+return who&&!editName?`<div class="row"><button class="link" onclick="editName=true;draw()">✎ ${w[1]}</button></div>`:`<div class="namecard"><label class="namebox">👋 ${w[0]}<input id="who" maxlength="30" autocomplete="given-name" value="${esc(who)}" oninput="editName=true;setName(this.value)"></label><div class="row"><button class="go" onclick="editName=false;draw()">OK</button></div></div>`}
 function draw(){const s=L[l];document.documentElement.lang=["en","th","nl"][l];
 $("tabs").innerHTML=btn(s.write,"view=0;draw()",!view)+btn(s.hist,"view=1;msg='';draw();on&&tx()",view);
 $("flags").innerHTML=["🇬🇧","🇹🇭","🇳🇱"].map((f,i)=>btn(f,`setLang(${i})`,i==l)).join("");
 let h=`<div id="help" class="note" role="alert" hidden><b>${s.help}</b></div>`;
 if(busy)h+=`<div class="note" role="status">${say(busy)}</div>`;
 if(view){h+=`<h1>${s.hist}</h1>${calendar()}`+(log.length?log.map((e,i)=>pick&&new Date(e.date).toDateString()!=pick?"":`<details><summary>${new Date(e.date).toLocaleString(["en-GB","th-TH","nl-NL"][l],{dateStyle:"medium",timeStyle:"short"})}<br>${F[e.f][l]} ${e.a} → ${e.z}</summary>${[[s.thought,e.t],[s.trap,T[e.tr][0][l]],[s.q1,e.q1],[s.q2,e.q2],[s.q3,e.q3],[s.bal,e.b]].filter(x=>x[1]).map(x=>`<p><b>${x[0]}</b>\n${esc(shown(x[1]))}</p>`).join("")}${e.plan?picture(e):""}<div class="row"><button class="del" onclick="del(this,${i})">${s.del}</button></div></details>`).join(""):`<p>${s.empty}</p>`)}
-else{if(step==0)h+=(msg?`<div class="note">${s[msg]}</div>`:"")+`<h1 id="hello">${esc(greet())}</h1>${nameBox()}${area("t","")}<h2>${s.feel}</h2><div class="row">${F.map((f,i)=>btn(f[l],`d.f=${i};draw()`,d.f==i)).join("")}</div>${range("a",s.how)}`;
+else{if(step==0)h+=(msg?`<div class="note">${s[msg]}</div>`:"")+`<h1 id="hello">${esc(greet())}</h1>${nameBox()}<h2>${["✍️ Your thoughts","✍️ ความคิดของคุณ","✍️ Je gedachten"][l]}</h2><div class="thoughts">${area("t","")}</div><h2>${s.feel}</h2><div class="row">${F.map((f,i)=>btn(f[l],`d.f=${i};draw()`,d.f==i)).join("")}</div>${range("a",s.how)}`;
 if(step==1)h+=`<h1>${s.br}</h1><p>${s.br2}</p>${breathBox()}<h2>${s.trap}</h2><div class="row">${T.map((t,i)=>btn(t[0][l],`d.tr=${i};draw()`,d.tr==i)).join("")}</div>${info(d.tr)}${tip(d.tr)}`;
 if(step==2)h+=`<h1>${s.q}</h1>${area("q1",s.q1)}${area("q2",s.q2)}${area("q3",s.q3)}${area("b",s.bal)}`;
 if(step==3)h+=`${picture(d,true)}${tip(d.tr)}${range("z",s.after)}`;
